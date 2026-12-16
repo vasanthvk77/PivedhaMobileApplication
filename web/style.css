@@ -1,0 +1,15 @@
+@font-face { font-family: 'GoogleSans-Regular'; src: url('../src/assets/fonts/GoogleSans-Regular.ttf'); font-display: swap; }
+@font-face { font-family: 'GoogleSans-Medium'; src: url('../src/assets/fonts/GoogleSans-Medium.ttf'); font-display: swap; }
+@font-face { font-family: 'GoogleSans-SemiBold'; src: url('../src/assets/fonts/GoogleSans-SemiBold.ttf'); font-display: swap; }
+@font-face { font-family: 'GoogleSans-Bold'; src: url('../src/assets/fonts/GoogleSans-Bold.ttf'); font-display: swap; }
+
+html { height: 100%; background: #dfe2ee; }
+/* A phone-width column on big screens. The transform keeps sheets and dialogs inside the column too. */
+body { margin: 0 auto; height: 100%; max-width: 480px; overflow: hidden; background: #f5f6fb; transform: translateZ(0); box-shadow: 0 0 40px rgba(13, 27, 94, 0.14); }
+#root { height: 100%; display: flex; flex-direction: column; }
+input, textarea { outline: none; }
+[role='button']:focus-visible, [role='link']:focus-visible, [role='tab']:focus-visible, [role='radio']:focus-visible, [role='checkbox']:focus-visible { outline: 2px solid #e07f00; outline-offset: 2px; }
+iframe { border: 0; width: 100%; height: 100%; display: block; }
+/* Like a phone: pages scroll, but no scrollbar is drawn. */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }

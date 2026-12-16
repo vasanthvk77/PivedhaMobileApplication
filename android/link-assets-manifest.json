@@ -1,0 +1,29 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "src/assets/fonts/GoogleSans-Bold.ttf",
+      "sha1": "e41f637a6438dc7278ea66494d136b4c96ce2c2e"
+    },
+    {
+      "path": "src/assets/fonts/GoogleSans-Medium.ttf",
+      "sha1": "e461de9b1169d92591a70c32b67d904a41882f81"
+    },
+    {
+      "path": "src/assets/fonts/GoogleSans-Regular.ttf",
+      "sha1": "defbc2b49c840fc57eddc82d2edd3bd2411c55e0"
+    },
+    {
+      "path": "src/assets/fonts/GoogleSans-SemiBold.ttf",
+      "sha1": "de1b1cc5d9015eacceda87ed32662a50e3af8858"
+    },
+    {
+      "path": "src/assets/fonts/LICENSE",
+      "sha1": "37df6742670945cc81eedae31e2ec43abe3ca6fe"
+    },
+    {
+      "path": "src/assets/fonts/LICENSE_FONT",
+      "sha1": "5699697d20209ea1af673674e6456991aa98ab8d"
+    }
+  ]
+}

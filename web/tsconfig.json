@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "target": "esnext", "module": "esnext", "moduleResolution": "bundler", "jsx": "react-jsx", "lib": ["esnext", "dom", "dom.iterable"], "types": [], "strict": true, "noEmit": true, "skipLibCheck": true },
+  "include": ["shims"]
+}

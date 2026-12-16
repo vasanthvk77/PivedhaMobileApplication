@@ -1,0 +1,11 @@
+<resources>
+
+    <!-- The app is designed light only. -->
+    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/brand_navy</item>
+        <item name="colorAccent">@color/brand_navy</item>
+        <item name="android:windowBackground">@color/brand_navy</item>
+        <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+    </style>
+
+</resources>
