@@ -7,6 +7,7 @@ import { API_URL } from '../config';
 import { apiPost, errorText } from '../lib/api';
 import { KINDS, listTopics, topicNumbers, trackedProgress } from '../lib/resources';
 import { topicPage } from '../lib/topicHtml';
+import { isProtected, sectionOf, useProtect } from '../protect';
 import { useLoad } from '../lib/useLoad';
 import { ScreenProps } from '../navigation/types';
 import { toast } from '../store/toast';
@@ -15,6 +16,8 @@ import { colors, space } from '../theme';
 export function ReaderScreen({ route, navigation }: ScreenProps<'Reader'>) {
   const { kind, id, topicId } = route.params;
   const [activeId, setActiveId] = useState(topicId);
+  const section = route.params.section || sectionOf(kind);
+  useProtect(section);
   const [marking, setMarking] = useState(false);
   const list = useLoad(async () => {
     const r = await listTopics(kind, id);
@@ -25,7 +28,7 @@ export function ReaderScreen({ route, navigation }: ScreenProps<'Reader'>) {
   const topic = useLoad<string>(async () => {
     const r = await apiPost('/api/contentTopicApi/get', { identifier: activeId });
     if (!r?.success || !r.topic) throw new Error(r?.message || 'This topic could not be opened.');
-    return topicPage(r.topic.contentHtml || '');
+    return topicPage(r.topic.contentHtml || '', !isProtected(section));
   }, activeId);
 
   const topics = useMemo(() => list.data?.topics || [], [list.data]);
@@ -62,15 +65,15 @@ export function ReaderScreen({ route, navigation }: ScreenProps<'Reader'>) {
       )}
       footer={active && (
         <View style={[s.row, { gap: space.sm }]}>
-          <IconBtn icon={ChevronLeft} label="Previous topic" bg={index > 0 ? colors.primarySoft : colors.bg} color={index > 0 ? colors.primary : colors.faint} onPress={() => index > 0 && setActiveId(topics[index - 1].identifier)} />
+          <IconBtn icon={ChevronLeft} label="Previous topic" bg={index > 0 ? colors.primarySoft : colors.fill} color={index > 0 ? colors.primary : colors.faint} onPress={() => index > 0 && setActiveId(topics[index - 1].identifier)} />
           {toggle && !active.completed ? <Btn title="Mark as done" icon={Check} loading={marking} onPress={() => setDone(true)} style={{ flex: 1 }} />
             : toggle ? <Btn title="Done. Undo?" kind="soft" icon={Undo2} loading={marking} onPress={() => setDone(false)} style={{ flex: 1 }} />
               : <Btn title={next ? 'Next topic' : 'Finish'} onPress={() => (next ? setActiveId(next.identifier) : navigation.goBack())} style={{ flex: 1 }} />}
-          <IconBtn icon={ChevronRight} label="Next topic" bg={next ? colors.primarySoft : colors.bg} color={next ? colors.primary : colors.faint} onPress={() => next && setActiveId(next.identifier)} />
+          <IconBtn icon={ChevronRight} label="Next topic" bg={next ? colors.primarySoft : colors.fill} color={next ? colors.primary : colors.faint} onPress={() => next && setActiveId(next.identifier)} />
         </View>
       )}>
       {active && (
-        <View style={{ backgroundColor: colors.white, paddingHorizontal: space.xl, paddingTop: space.lg }}>
+        <View style={{ backgroundColor: colors.white, paddingHorizontal: space.lg, paddingTop: space.lg }}>
           <Txt v="title" accessibilityRole="header">{numbers.get(active.identifier)}  {active.title}</Txt>
         </View>
       )}
@@ -80,7 +83,7 @@ export function ReaderScreen({ route, navigation }: ScreenProps<'Reader'>) {
             key={activeId}
             source={{ html: topic.data || '', baseUrl: API_URL }}
             originWhitelist={['*']}
-            javaScriptEnabled={false} domStorageEnabled={false} allowFileAccess={false} setSupportMultipleWindows={false}
+            textInteractionEnabled={!isProtected(section)} javaScriptEnabled={false} domStorageEnabled={false} allowFileAccess={false} setSupportMultipleWindows={false}
             style={{ flex: 1, backgroundColor: colors.white }}
             onShouldStartLoadWithRequest={r => {
               // the page itself loads here; a tapped link opens in the browser

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { View } from 'react-native';
-import { BadgeCheck, Check, CreditCard, Sparkles } from 'lucide-react-native';
-import { Bones, Btn, Card, Chips, Empty, Failed, Header, Pill, Screen, Segments, Txt, s } from '../components/ui';
+import { StyleSheet, View } from 'react-native';
+import { CreditCard, Sparkles } from 'lucide-react-native';
+import { Accent, PlanGrid, PlanHeading, PricingCard, StatusPill } from '../components/PricingCard';
+import { Bones, Btn, Chips, Empty, Failed, Header, Screen, Segments } from '../components/ui';
 import { apiGet, apiPost, errorText } from '../lib/api';
 import { formatDate, parseDate, rupees, titleCase, uniq } from '../lib/format';
 import { pay } from '../lib/payments';
@@ -9,7 +10,7 @@ import { useLoad } from '../lib/useLoad';
 import { ScreenProps } from '../navigation/types';
 import { useSession } from '../store/session';
 import { toast } from '../store/toast';
-import { colors, space } from '../theme';
+import { radius, size, space } from '../theme';
 
 type Tab = 'plans' | 'credits' | 'mine';
 
@@ -49,78 +50,123 @@ export function PlansScreen({ route }: ScreenProps<'Plans'>) {
     <Screen header={<Header title="Plans" />} refreshing={refreshing} onRefresh={refresh}>
       <Segments value={tab} onChange={setTab} options={[{ value: 'plans', label: 'Plans' }, { value: 'credits', label: 'AI credits' }, { value: 'mine', label: 'My plans' }]} />
       <View style={{ height: space.lg }} />
-      {loading ? <Bones n={3} h={200} /> : error && !data ? <Failed message={error} onRetry={retry} /> : tab === 'plans' ? (
+      {loading ? <Bones n={3} h={260} /> : error && !data ? <Failed message={error} onRetry={retry} /> : tab === 'plans' ? (
         <>
-          <View style={{ marginHorizontal: -space.xl, marginBottom: space.sm }}><Chips options={subjects} value={subject} onChange={setSubject} all="All subjects" label={titleCase} /></View>
+          <View style={{ marginHorizontal: -space.lg, marginBottom: space.lg }}><Chips options={subjects} value={subject} onChange={setSubject} all="All subjects" label={titleCase} /></View>
           {!plans.length && <Empty icon={CreditCard} title="No plans available" text="Please check back soon." />}
-          <View style={{ gap: space.lg }}>
-            {plans.map(p => (
-              <Card key={p.identifier} style={p.isSubscribed && { borderColor: colors.success }}>
-                <View style={[s.row, { gap: 8, alignItems: 'flex-start' }]}>
-                  <View style={{ flex: 1 }}>
-                    <Txt v="heading">{nameOf(p)}</Txt>
-                    <Txt v="small" color={colors.muted}>{[p.standardName || titleCase(p.standardId), ...(p.subjects || []).map(titleCase)].filter(Boolean).join(' · ')}</Txt>
-                  </View>
-                  {p.isSubscribed ? <Pill icon={BadgeCheck} text="Active" color={colors.success} bg={colors.successSoft} /> : p.isCombo && <Pill text="Combo" color="#8A4E00" bg={colors.amberSoft} />}
-                </View>
-                <Price item={p} per={p.durationDays ? `for ${p.durationDays} days` : titleCase(p.billingCycle).toLowerCase()} />
-                {!!p.description && p.description !== nameOf(p) && <Txt color={colors.muted} style={{ marginTop: 6 }}>{p.description}</Txt>}
-                <View style={{ gap: 8, marginTop: space.md }}>
-                  {((p.features?.length ? p.features : (p.resources || []).map(titleCase)) as string[]).filter(Boolean).map((f, i) => (
-                    <View key={i} style={{ flexDirection: 'row', gap: 10 }}><Check size={18} color={colors.success} strokeWidth={2.6} /><Txt style={{ flex: 1 }}>{f}</Txt></View>
-                  ))}
-                </View>
-                {p.isSubscribed
-                  ? <Txt v="small" color={colors.success} style={{ marginTop: space.lg }}>{p.subscriptionLifetime ? 'Yours for good' : p.subscriptionEndDate ? `Active until ${formatDate(p.subscriptionEndDate)}` : 'You have this plan'}</Txt>
-                  : <Btn title={`Pay ${rupees(p.discountPrice > 0 ? p.discountPrice : p.price)}`} loading={paying === p.identifier} disabled={!!paying && paying !== p.identifier} onPress={() => buy(p, 'plan')} style={{ marginTop: space.lg }} />}
-              </Card>
+          <View style={{ gap: space.xxl }}>
+            {groups(plans).map(g => (
+              <View key={g.title}>
+                <PlanHeading title={g.title} note={g.note} />
+                <PlanGrid>
+                  {g.items.map(p => {
+                    const off = p.discountPrice > 0 && p.discountPrice < p.price;
+                    return (
+                      <PricingCard
+                        key={p.identifier} accent={isCombo(p) ? 'combo' : p.subjects?.length ? 'subject' : 'plain'}
+                        tag={p.isCombo ? 'Multi subject combo' : p.isSubjectCombo ? 'Subject combo' : p.subjects?.length ? 'Subject plan' : 'Plan'}
+                        name={nameOf(p)} price={rupees(p.discountPrice > 0 ? p.discountPrice : p.price)} was={off ? rupees(p.price) : undefined}
+                        caption={p.durationDays > 365 ? 'Lifetime access' : p.durationDays ? `for ${p.durationDays} days` : titleCase(p.billingCycle)} save={off ? rupees(p.price - p.discountPrice) : undefined}
+                        description={p.description || 'Full access to the study materials included in this plan.'} heading="Plan includes:" rows={planRows(p)}>
+                        {p.isSubscribed
+                          ? <StatusPill bought title="Purchased" note={p.subscriptionLifetime || !p.subscriptionEndDate ? 'Lifetime access' : `Active until ${formatDate(p.subscriptionEndDate)}`} />
+                          : <Btn small kind="black" title="Buy Now" loading={paying === p.identifier} disabled={!!paying && paying !== p.identifier} onPress={() => buy(p, 'plan')} style={st.buy} />}
+                      </PricingCard>
+                    );
+                  })}
+                </PlanGrid>
+              </View>
             ))}
           </View>
         </>
       ) : tab === 'credits' ? (
-        <View style={{ gap: space.md }}>
-          <Txt color={colors.muted}>Credits are used when you ask the AI a question.</Txt>
-          {!data?.credits.length && <Empty icon={Sparkles} title="No credit packs right now" text="Please check back soon." />}
-          {data?.credits.map(c => (
-            <Card key={c.identifier}>
-              <View style={[s.row, { gap: space.md }]}>
-                <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: colors.sky, alignItems: 'center', justifyContent: 'center' }}><Sparkles size={24} color={colors.primary} /></View>
-                <View style={{ flex: 1 }}><Txt v="title">{c.credits} credits</Txt><Txt v="small" color={colors.muted}>{nameOf(c)}</Txt></View>
-              </View>
-              <Price item={c} />
-              <Btn title={`Pay ${rupees(c.discountPrice > 0 && c.discountPrice < c.price ? c.discountPrice : c.price)}`} loading={paying === c.identifier} disabled={!!paying && paying !== c.identifier} onPress={() => buy(c, 'credits')} style={{ marginTop: space.md }} />
-            </Card>
-          ))}
+        <View>
+          {!data?.credits.length ? <Empty icon={Sparkles} title="No credit packs right now" text="Please check back soon." /> : <PlanHeading title="Credit Packs" note="Credits are added to your account right after payment" />}
+          <PlanGrid>{data?.credits.map(c => {
+            const off = c.discountPrice > 0 && c.discountPrice < c.price;
+            const price = rupees(off ? c.discountPrice : c.price);
+            return (
+              <PricingCard
+                key={c.identifier} accent="subject" tag={off ? `${Math.round(((c.price - c.discountPrice) / c.price) * 100)}% OFF` : 'AI Credits'}
+                name={nameOf(c)} price={price} was={off ? rupees(c.price) : undefined} caption={`${c.credits || 0} credits`} save={off ? rupees(c.price - c.discountPrice) : undefined}
+                description={c.description && c.description !== c.shortDescription ? c.description : 'Use these credits to unlock powerful AI features.'}
+                heading="Pack includes:" rows={[{ label: 'Pack', value: nameOf(c) }, { label: 'Credits', value: String(c.credits || 0) }, { label: 'Price', value: off ? `${price} (was ${rupees(c.price)})` : price }]}>
+                <Btn small kind="black" title="Buy Credits" loading={paying === c.identifier} disabled={!!paying && paying !== c.identifier} onPress={() => buy(c, 'credits')} style={st.buy} />
+              </PricingCard>
+            );
+          })}</PlanGrid>
         </View>
       ) : (
-        <View style={{ gap: space.md }}>
-          {!data?.mine.length && <Empty icon={CreditCard} title="No plans yet" text="Plans you buy are listed here with their end dates." action="See plans" onAction={() => setTab('plans')} />}
-          {data?.mine.map((m, i) => {
-            const ended = !m.lifetime && (parseDate(m.endDate)?.getTime() ?? Infinity) < Date.now();
+        <View>
+          {!data?.mine.length
+            ? <Empty icon={CreditCard} title="No plans yet" text="Plans you buy are listed here with their end dates." action="See plans" onAction={() => setTab('plans')} />
+            : <PlanHeading title="My Subscriptions" note={`${data.mine.length} ${data.mine.length === 1 ? 'subscription' : 'subscriptions'} found`} />}
+          <PlanGrid>{data?.mine.map((m, i) => {
+            const x = stateOf(m);
+            const paid = m.amount ?? m.planDto?.discountPrice;
             return (
-              <Card key={m.identifier || i}>
-                <View style={[s.row, { gap: 8 }]}>
-                  <Txt v="heading" style={{ flex: 1 }}>{m.planName || titleCase(m.planIdentifier)}</Txt>
-                  <Pill text={ended ? 'Ended' : titleCase((m.subscriptionStatus || 'Active').toLowerCase())} color={ended ? colors.muted : colors.success} bg={ended ? colors.track : colors.successSoft} />
-                </View>
-                <Txt color={colors.muted} style={{ marginTop: 6 }}>{m.lifetime ? `Since ${formatDate(m.startDate)}` : [formatDate(m.startDate), formatDate(m.endDate)].filter(Boolean).join(' to ')}</Txt>
-                {m.amount != null && <Txt v="small" color={colors.muted} style={{ marginTop: 2 }}>Paid {rupees(m.amount)}</Txt>}
-              </Card>
+              <PricingCard
+                key={m.identifier || i} accent={x.accent} tag={x.tag} name={m.planName || titleCase(m.planIdentifier) || 'Subscription'}
+                price={paid == null ? '' : paid > 0 ? rupees(paid) : 'Free'} caption={m.billingCycle ? `${titleCase(m.billingCycle)} billing` : m.lifetime ? 'One-time payment' : 'Amount paid'}
+                description={x.text} heading="Subscription details:"
+                rows={[
+                  { label: 'Status', value: x.tag }, { label: 'Started', value: formatDate(m.startDate) },
+                  ...(m.lifetime ? [] : [{ label: x.accent === 'expired' ? 'Expired' : 'Ends', value: formatDate(m.endDate) }]),
+                  ...(m.resources?.length ? [{ label: 'Includes', value: m.resources.map(resource).join(', ') }] : []),
+                ]}>
+                <StatusPill title={x.pill} />
+              </PricingCard>
             );
-          })}
+          })}</PlanGrid>
         </View>
       )}
     </Screen>
   );
 }
 const nameOf = (x: any) => x.plans || x.shortDescription || x.description || titleCase(x.identifier);
-function Price({ item, per }: { item: any; per?: string }) {
-  const off = item.discountPrice > 0 && item.discountPrice < item.price;
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 8, marginTop: space.md }}>
-      <Txt v="display" color={colors.primary}>{rupees(item.discountPrice > 0 ? (off || per ? item.discountPrice : item.price) : item.price)}</Txt>
-      {off && <Txt color={colors.faint} style={{ textDecorationLine: 'line-through' }} accessibilityLabel={`Usual price ${rupees(item.price)}`}>{rupees(item.price)}</Txt>}
-      {!!per && <Txt color={colors.muted}>{per}</Txt>}
-    </View>
-  );
+const isCombo = (p: any) => !!(p.isCombo || p.isSubjectCombo);
+
+/** Same sections, in the same order, as the website's Plans page. */
+function groups(plans: any[]) {
+  const single = plans.filter(p => !isCombo(p));
+  const first = (p: any) => [...p.subjects].sort()[0];
+  return [
+    { title: 'Subject Plans', note: 'Focus on individual subjects with detailed content', items: single.filter(p => p.subjects?.length).sort((a, b) => first(a).localeCompare(first(b))) },
+    { title: 'Other Plans', note: 'Plans that are not tied to one subject', items: single.filter(p => !p.subjects?.length) },
+    { title: 'Subject Combo Plans', note: 'Several chapters of one subject in a single plan', items: plans.filter(p => p.isSubjectCombo && !p.isCombo) },
+    { title: 'Multi Subject Combo Plans', note: 'Get access to multiple subjects at a discounted price', items: plans.filter(p => p.isCombo) },
+  ].filter(g => g.items.length);
 }
+
+const RESOURCES: Record<string, string> = { notes: 'Notes', questionpapers: 'Question Papers', answerkeys: 'Answer Keys', ebooks: 'E-Books', referencebook: 'Reference Books' };
+const resource = (r: string) => RESOURCES[String(r).toLowerCase().replace(/[^a-z]/g, '')] || titleCase(r);
+
+function planRows(p: any) {
+  const list = (one: string, many: string, values: string[]) => (values.length ? [{ label: values.length > 1 ? many : one, value: values.map(titleCase).join(', ') }] : []);
+  return [
+    ...list('Class', 'Class', [p.standardName || p.standardId].filter(Boolean)),
+    ...list('Subject', 'Subjects', p.subjects || []),
+    ...(p.allChapters ? [{ label: 'Chapters', value: 'All chapters' }] : list('Chapter', 'Chapters', p.chapterNames || (p.chapterId ? [p.chapterId] : []))),
+    ...(p.resources?.length ? [{ label: 'Includes', value: p.resources.map(resource).join(', ') }] : []),
+    ...(p.features || []).filter(Boolean).map((f: string) => ({ value: f })),
+  ];
+}
+
+/** How a subscription stands today, worded as on the website. */
+function stateOf(m: any): { accent: Accent; tag: string; text: string; pill: string } {
+  const open = 'You have access to everything in this plan.';
+  if (m.lifetime) return { accent: 'lifetime', tag: 'Lifetime', text: open, pill: 'Lifetime access' };
+  const now = Date.now();
+  const start = parseDate(m.startDate)?.getTime();
+  const end = parseDate(m.endDate);
+  const status = String(m.subscriptionStatus || '').toUpperCase();
+  const ends = formatDate(m.endDate);
+  if (status === 'EXPIRED' || (end && now > end.getTime())) return { accent: 'expired', tag: 'Expired', text: `Expired on ${ends}. Renew to regain access.`, pill: `Expired ${ends}` };
+  if (status !== 'ACTIVE' && start && now < start) return { accent: 'pending', tag: 'Pending', text: `Your plan starts on ${formatDate(m.startDate)}.`, pill: `Starts ${formatDate(m.startDate)}` };
+  const pill = ends ? `Active until ${ends}` : 'Active';
+  const days = end ? Math.ceil((new Date(end).setHours(23, 59, 59, 999) - now) / 864e5) : null;
+  if (days !== null && days <= 3) return { accent: 'ending', tag: days <= 1 && new Date(end!).toDateString() === new Date().toDateString() ? 'Expires Today' : `${days} Day${days === 1 ? '' : 's'} Left`, text: `Expires on ${ends}.`, pill };
+  return { accent: 'active', tag: 'Active', text: open, pill };
+}
+
+const st = StyleSheet.create({ buy: { minHeight: size.control, borderRadius: radius.pill } });

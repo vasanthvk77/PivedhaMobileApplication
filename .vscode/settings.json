@@ -1,0 +1,25 @@
+{
+  "mcp": {
+    "servers": {
+      "context7": {
+        "command": "C:\\Windows\\system32\\cmd.exe",
+        "args": [
+          "/c",
+          "D:\\Tools\\npx.cmd",
+          "-y",
+          "@context7/mcp-server"
+        ],
+        "type": "stdio",
+        "env": {}
+      },
+      "token-cache": {
+        "command": "D:\\Tools\\node.exe",
+        "args": [
+          "c:\\Users\\vasanth\\.vscode\\extensions\\ai-token-optimizer.ai-token-optimize-claude-0.1.1\\dist\\cache-server.js",
+          "c:\\Repos_Work\\PivedhaReactApllication"
+        ],
+        "type": "stdio"
+      }
+    }
+  }
+}

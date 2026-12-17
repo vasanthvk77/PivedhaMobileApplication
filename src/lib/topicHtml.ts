@@ -23,7 +23,7 @@ function drawFormulas(html: string) {
 }
 
 /** The server sanitises topic HTML; the page is also shown with JavaScript off and limited by the policy below. */
-export function topicPage(contentHtml: string) {
+export function topicPage(contentHtml: string, selectable = true) {
   const body = drawFormulas(contentHtml)
     .replace(/<table/g, '<div class="scroll"><table')
     .replace(/<\/table>/g, '</table></div>');
@@ -32,15 +32,15 @@ export function topicPage(contentHtml: string) {
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=3">
 <style>
 *{box-sizing:border-box}
-html{scrollbar-width:none}
-body{margin:0;padding:20px 20px 40px;font:17px/1.65 sans-serif;color:${colors.ink};background:#fff;overflow-wrap:break-word}
-h1,h2,h3,h4{line-height:1.3;color:${colors.primary};margin:1.4em 0 .5em}h1{font-size:1.4em}h2{font-size:1.25em}h3{font-size:1.1em}
+html{scrollbar-width:none}${selectable ? '' : '*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}@media print{body{display:none}}'}
+body{margin:0;padding:16px 16px 32px;font:16px/1.65 sans-serif;color:${colors.ink};background:#fff;overflow-wrap:break-word}
+h1,h2,h3,h4{line-height:1.3;color:${colors.ink};margin:1.4em 0 .5em}h1{font-size:1.4em}h2{font-size:1.25em}h3{font-size:1.1em}
 body>:first-child{margin-top:0}
-p{margin:0 0 1em}img{max-width:100%;height:auto;border-radius:10px}a{color:${colors.primary}}
+p{margin:0 0 1em}img{max-width:100%;height:auto;border-radius:8px}a{color:${colors.primary}}
 ul,ol{padding-left:1.3em}li{margin:.3em 0}li p{margin:0}
 blockquote{margin:1em 0;padding:12px 16px;background:${colors.amberSoft};border-radius:12px}blockquote p:last-child{margin:0}
 .scroll{overflow-x:auto;margin:1em 0}table{border-collapse:collapse;min-width:100%}td,th{border:1px solid ${colors.border};padding:8px 10px;text-align:left;vertical-align:top}th{background:${colors.primarySoft}}
-pre{overflow-x:auto;background:${colors.bg};padding:12px;border-radius:10px}.math{overflow-x:auto;padding:6px 0;text-align:center}
+pre{overflow-x:auto;background:${colors.fill};padding:12px;border-radius:8px}.math{overflow-x:auto;padding:6px 0;text-align:center}
 .ct-cols{display:block}.ct-col{width:auto!important;margin-bottom:1em}
 </style></head><body>${body}</body></html>`;
 }

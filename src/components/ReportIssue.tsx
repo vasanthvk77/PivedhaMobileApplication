@@ -33,11 +33,11 @@ export function ReportIssue({ open, onClose, examId, question }: { open: boolean
   return (
     <Sheet open={open} onClose={onClose} title="Report a problem">
       <Field label="Question number" value={questionNo} onChangeText={setNo} keyboardType="number-pad" />
-      <Txt v="label" style={{ fontSize: 14, marginBottom: 6 }}>What's wrong?</Txt>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: space.lg }}>
+      <Txt v="label" style={{ marginBottom: space.xs }}>What's wrong?</Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.lg }}>
         {Object.entries(ISSUES).map(([k, label]) => (
           <Pressable key={k} onPress={() => setType(k)} accessibilityRole="radio" accessibilityState={{ checked: type === k }} style={[s.chip, type === k && s.chipOn]}>
-            <Txt v="label" color={type === k ? colors.white : colors.ink} style={{ fontSize: 14 }}>{label}</Txt>
+            <Txt v="label" color={type === k ? colors.white : colors.ink}>{label}</Txt>
           </Pressable>
         ))}
       </View>

@@ -5,7 +5,7 @@
 
 html { height: 100%; background: #dfe2ee; }
 /* A phone-width column on big screens. The transform keeps sheets and dialogs inside the column too. */
-body { margin: 0 auto; height: 100%; max-width: 480px; overflow: hidden; background: #f5f6fb; transform: translateZ(0); box-shadow: 0 0 40px rgba(13, 27, 94, 0.14); }
+body { margin: 0 auto; height: 100%; max-width: 480px; overflow: hidden; background: #f8fafc; transform: translateZ(0); box-shadow: 0 0 40px rgba(15, 23, 42, 0.14); }
 #root { height: 100%; display: flex; flex-direction: column; }
 input, textarea { outline: none; }
 [role='button']:focus-visible, [role='link']:focus-visible, [role='tab']:focus-visible, [role='radio']:focus-visible, [role='checkbox']:focus-visible { outline: 2px solid #e07f00; outline-offset: 2px; }
@@ -13,3 +13,13 @@ iframe { border: 0; width: 100%; height: 100%; display: block; }
 /* Like a phone: pages scroll, but no scrollbar is drawn. */
 * { scrollbar-width: none; }
 *::-webkit-scrollbar { display: none; }
+/* Questions such as "Sign out?" grow in softly and fade out. */
+dialog { animation: pop 0.22s ease-out; transition: opacity 0.16s, transform 0.16s; }
+dialog::backdrop { background: rgba(15, 23, 42, 0.5); animation: dim 0.22s ease-out; transition: opacity 0.16s; }
+dialog.closing { opacity: 0; transform: scale(0.95); }
+dialog.closing::backdrop { opacity: 0; }
+@keyframes pop { from { opacity: 0; transform: scale(0.92); } }
+@keyframes dim { from { opacity: 0; } }
+/* Sections listed in src/protect.ts: no selecting, no printing. A browser can't block screenshots. */
+[data-protected] *:not(input):not(textarea) { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none; }
+@media print { [data-protected] { display: none !important; } }

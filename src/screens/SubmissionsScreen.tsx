@@ -39,18 +39,18 @@ export function SubmissionsScreen({ navigation }: ScreenProps<'Submissions'>) {
               <Card key={x.identifier || x.id} onPress={done && evals.length ? () => navigation.navigate('ResultDetail', {
                 result: { testId: x.questionTitle, questionEvaluation: evals, totalMarks: x.totalMarks, suggestions: x.suggestions, creationTime: x.createdAt },
               }) : undefined}>
-                <View style={[s.row, { gap: 8, alignItems: 'flex-start' }]}>
+                <View style={[s.row, { gap: space.sm, alignItems: 'flex-start' }]}>
                   <View style={{ flex: 1 }}>
                     <Txt v="label">{titleCase(x.questionTitle)}</Txt>
                     <Txt v="small" color={colors.muted}>{[titleCase(x.subject), formatDate(x.createdAt, true)].filter(Boolean).join(' · ')}</Txt>
                   </View>
                   {done ? <Pill icon={CheckCircle2} text="Marked" color={colors.success} bg={colors.successSoft} />
                     : failed ? <Pill icon={CircleAlert} text="Problem" color={colors.danger} bg={colors.dangerSoft} />
-                      : <Pill icon={Loader} text={/EVALUATING/i.test(x.status || '') ? 'Being marked' : 'In queue'} color="#8A4E00" bg={colors.amberSoft} />}
+                      : <Pill icon={Loader} text={/EVALUATING/i.test(x.status || '') ? 'Being marked' : 'In queue'} color={colors.amberText} bg={colors.amberSoft} />}
                 </View>
-                <Txt v="small" color={colors.muted} numberOfLines={1} style={{ marginTop: 8 }}>{[x.originalFileName, x.isLate && 'Uploaded late'].filter(Boolean).join(' · ')}</Txt>
-                {done && evals.length > 0 && <Txt v="label" style={{ marginTop: 8 }}>{Number(marks.toFixed(2))} of {x.totalMarks} marks</Txt>}
-                {failed && <Txt v="small" color={colors.danger} style={{ marginTop: 8 }}>{x.errorMessage || 'Marking did not finish. Please contact support.'}</Txt>}
+                <Txt v="small" color={colors.muted} numberOfLines={1} style={{ marginTop: space.sm }}>{[x.originalFileName, x.isLate && 'Uploaded late'].filter(Boolean).join(' · ')}</Txt>
+                {done && evals.length > 0 && <Txt v="label" style={{ marginTop: space.sm }}>{Number(marks.toFixed(2))} of {x.totalMarks} marks</Txt>}
+                {failed && <Txt v="small" color={colors.danger} style={{ marginTop: space.sm }}>{x.errorMessage || 'Marking did not finish. Please contact support.'}</Txt>}
               </Card>
             );
           })}

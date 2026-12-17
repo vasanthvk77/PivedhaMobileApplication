@@ -6,7 +6,7 @@ import { timeAgo } from '../lib/format';
 import { Kind } from '../lib/resources';
 import { Nav, useNav } from '../navigation/types';
 import { Notice, useNotifications } from '../store/notifications';
-import { colors, space } from '../theme';
+import { colors, radius, size, space } from '../theme';
 
 /** Same targets as the website's notification panel. */
 function target(n: Notice): { icon: LucideIcon; open?: (nav: Nav) => void } {
@@ -35,22 +35,22 @@ export function NotificationsScreen() {
   const refresh = async () => { setRefreshing(true); await load(); setRefreshing(false); };
   return (
     <Screen scroll={false} header={<Header title="Notifications" right={items.some(n => !n.read) ? <IconBtn icon={CheckCheck} label="Mark all as read" color={colors.primary} onPress={markAllRead} /> : null} />}>
-      {!loaded ? <View style={{ padding: space.xl }}><Bones /></View> : error && !items.length ? <Failed message={error} onRetry={load} /> : (
+      {!loaded ? <View style={{ padding: space.lg }}><Bones /></View> : error && !items.length ? <Failed message={error} onRetry={load} /> : (
         <FlatList showsVerticalScrollIndicator={false}
-          data={items} keyExtractor={n => n.id} contentContainerStyle={{ padding: space.xl, paddingTop: space.sm, gap: 10, paddingBottom: 48 }}
+          data={items} keyExtractor={n => n.id} contentContainerStyle={{ padding: space.lg, paddingTop: space.sm, gap: space.md, paddingBottom: space.xxxl }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[colors.primary]} tintColor={colors.primary} />}
           ListEmptyComponent={<Empty icon={BellOff} title="Nothing new" text="We'll tell you about new notes, tests and results." />}
           renderItem={({ item: n }) => {
             const t = target(n);
             return (
               <Card onPress={() => { if (!n.read) markRead(n.id); t.open?.(nav); }} label={`${n.read ? '' : 'Unread. '}${n.title}. ${n.message}`} style={[s.row, { gap: space.md, alignItems: 'flex-start' }, n.read && { backgroundColor: 'transparent', elevation: 0, shadowOpacity: 0 }]}>
-                <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: n.read ? colors.track : colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}><t.icon size={20} color={n.read ? colors.muted : colors.primary} /></View>
+                <View style={{ width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: n.read ? colors.track : colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}><t.icon size={size.iconMd} color={n.read ? colors.muted : colors.primary} /></View>
                 <View style={{ flex: 1 }}>
                   <Txt v="label">{n.title}</Txt>
                   {!!n.message && <Txt v="small" color={colors.muted} numberOfLines={3}>{n.message}</Txt>}
-                  <Txt v="tiny" color={colors.muted} style={{ marginTop: 5 }}>{timeAgo(n.at)}</Txt>
+                  <Txt v="tiny" color={colors.muted} style={{ marginTop: space.xs }}>{timeAgo(n.at)}</Txt>
                 </View>
-                {!n.read && <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: colors.amber, marginTop: 6 }} />}
+                {!n.read && <View style={{ width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.amber, marginTop: space.sm }} />}
               </Card>
             );
           }}

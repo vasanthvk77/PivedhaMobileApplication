@@ -2,9 +2,8 @@ import React from 'react';
 import { ActivityIndicator, Platform, StatusBar, StyleSheet, View } from 'react-native';
 import { DefaultTheme, LinkingOptions, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { BookOpen, ClipboardCheck, House, LucideIcon, Sparkles, UserRound } from 'lucide-react-native';
-import { colors, font } from '../theme';
+import { BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { colors, space } from '../theme';
 import { useSession } from '../store/session';
 import { Logo } from '../components/Logo';
 import { LoginScreen } from '../screens/LoginScreen';
@@ -25,28 +24,24 @@ import { PlansScreen } from '../screens/PlansScreen';
 import { NotificationsScreen } from '../screens/NotificationsScreen';
 import { TicketsScreen } from '../screens/TicketsScreen';
 import { ClassesScreen } from '../screens/ClassesScreen';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ExamDetailScreen, ExamsScreen } from '../screens/ExamsScreen';
+import { ScreenMotion } from './ScreenMotion';
+import { TabBar } from './TabBar';
 import { RootParams, TabParams } from './types';
 
 const Stack = createNativeStackNavigator<RootParams>();
 const Tab = createBottomTabNavigator<TabParams>();
 
-const icon = (Icon: LucideIcon) => ({ color, focused }: { color: string; focused: boolean }) => <Icon size={23} color={color} strokeWidth={focused ? 2.4 : 1.9} />;
+const bar = (props: BottomTabBarProps) => <TabBar {...props} />;
 
 function Tabs() {
-  const bottom = useSafeAreaInsets().bottom;
   return (
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false, tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.muted, tabBarHideOnKeyboard: true,
-        tabBarLabelStyle: { fontFamily: font.semibold, fontSize: 11 }, tabBarStyle: { backgroundColor: colors.white, borderTopColor: colors.border, height: 60 + Math.max(bottom, 6), paddingTop: 5, paddingBottom: Math.max(bottom, 6) },
-      }}>
-      <Tab.Screen name="Home" component={HomeScreen} options={{ tabBarIcon: icon(House) }} />
-      <Tab.Screen name="Learn" component={LearnScreen} options={{ tabBarIcon: icon(BookOpen) }} />
-      <Tab.Screen name="Tests" component={TestsScreen} options={{ tabBarIcon: icon(ClipboardCheck) }} />
-      <Tab.Screen name="Assistant" component={AssistantScreen} options={{ tabBarIcon: icon(Sparkles), title: 'Ask AI' }} />
-      <Tab.Screen name="Account" component={AccountScreen} options={{ tabBarIcon: icon(UserRound), title: 'Me' }} />
+    <Tab.Navigator tabBar={bar} screenOptions={{ headerShown: false, animation: 'shift' }}>
+      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Learn" component={LearnScreen} />
+      <Tab.Screen name="Tests" component={TestsScreen} />
+      <Tab.Screen name="Assistant" component={AssistantScreen} options={{ title: 'Ask AI' }} />
+      <Tab.Screen name="Account" component={AccountScreen} options={{ title: 'Me' }} />
     </Tab.Navigator>
   );
 }
@@ -70,6 +65,8 @@ const linking: LinkingOptions<RootParams> = {
 
 const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, primary: colors.primary, background: colors.bg, card: colors.white, text: colors.ink, border: colors.border } };
 
+const layout = ({ children }: { children: React.ReactElement }) => <ScreenMotion>{children}</ScreenMotion>;
+
 export function RootNavigator() {
   const phase = useSession(x => x.phase);
   const needsProfile = useSession(x => x.user?.profile === false);
@@ -79,13 +76,13 @@ export function RootNavigator() {
       <View style={st.splash}>
         <StatusBar barStyle="light-content" />
         <Logo size={72} />
-        <ActivityIndicator color={colors.white} style={{ marginTop: 36 }} />
+        <ActivityIndicator color={colors.white} style={{ marginTop: space.xxl }} />
       </View>
     );
   }
   return (
     <NavigationContainer theme={theme} linking={linking} documentTitle={{ formatter: () => 'PiVedha' }}>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }} screenLayout={Platform.OS === 'web' ? layout : undefined}>
         {phase === 'signedOut' ? (
           <Stack.Screen name="Login" component={LoginScreen} />
         ) : needsProfile ? (

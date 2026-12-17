@@ -18,6 +18,7 @@
 		C91C4CCCFF0E4B7387C3C692 /* GoogleSans-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BAC34442F1984D34B2526E54 /* GoogleSans-SemiBold.ttf */; };
 		C2BF0F8460504ED89C17E155 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = FC00E8FF3C744F5E90ADEFC2 /* LICENSE */; };
 		18713F2CC843434999C4E0EE /* LICENSE_FONT in Resources */ = {isa = PBXBuildFile; fileRef = 8BBAA08C6F824727827BC942 /* LICENSE_FONT */; };
+		5C9EE17A2F10000100A1B2C1 /* ScreenGuard.m in Sources */ = {isa = PBXBuildFile; fileRef = 5C9EE17A2F10000100A1B2C2 /* ScreenGuard.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -38,6 +39,7 @@
 		BAC34442F1984D34B2526E54 /* GoogleSans-SemiBold.ttf */ = {isa = PBXFileReference; name = "GoogleSans-SemiBold.ttf"; path = "../src/assets/fonts/GoogleSans-SemiBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 		FC00E8FF3C744F5E90ADEFC2 /* LICENSE */ = {isa = PBXFileReference; name = "LICENSE"; path = "../src/assets/fonts/LICENSE"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 		8BBAA08C6F824727827BC942 /* LICENSE_FONT */ = {isa = PBXFileReference; name = "LICENSE_FONT"; path = "../src/assets/fonts/LICENSE_FONT"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		5C9EE17A2F10000100A1B2C2 /* ScreenGuard.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = ScreenGuard.m; path = PiVedha/ScreenGuard.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -58,6 +60,7 @@
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				761780EE2CA45674006654EF /* SceneDelegate.swift */,
+				5C9EE17A2F10000100A1B2C2 /* ScreenGuard.m */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
@@ -282,6 +285,7 @@
 			files = (
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
 				761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */,
+				5C9EE17A2F10000100A1B2C1 /* ScreenGuard.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -8,7 +8,7 @@ import { pay } from '../lib/payments';
 import { useLoad } from '../lib/useLoad';
 import { useSession } from '../store/session';
 import { toast } from '../store/toast';
-import { colors, space } from '../theme';
+import { colors, size, space } from '../theme';
 
 export function ClassesScreen() {
   const { username, user } = useSession();
@@ -35,13 +35,13 @@ export function ClassesScreen() {
           {data.batches.map((b, i) => (
             <Card key={b.identifier || i} style={{ marginBottom: space.md }}>
               <Txt v="heading">{b.teacherId ? `Class with ${titleCase(b.teacherId)}` : 'Tutoring class'}</Txt>
-              <View style={{ gap: 6, marginTop: 8 }}>
+              <View style={{ gap: space.sm, marginTop: space.sm }}>
                 <Line icon={CalendarClock} text={[b.startTime, b.endTime].filter(Boolean).join(' to ')} />
               </View>
-              {!!(b.startDate || b.endDate) && <Txt v="small" color={colors.muted} style={{ marginTop: 6 }}>{[formatDate(b.startDate), formatDate(b.endDate)].filter(Boolean).join(' to ')}</Txt>}
+              {!!(b.startDate || b.endDate) && <Txt v="small" color={colors.muted} style={{ marginTop: space.sm }}>{[formatDate(b.startDate), formatDate(b.endDate)].filter(Boolean).join(' to ')}</Txt>}
               {/^https:/i.test(b.googleMeetingLink || '')
                 ? <Btn title="Join class" icon={Video} onPress={() => Linking.openURL(b.googleMeetingLink).catch(() => toast.error('The class link could not be opened.'))} style={{ marginTop: space.lg }} />
-                : <Txt color={colors.muted} style={{ marginTop: space.md }}>{b.message || 'Your teacher has not added the class link yet.'}</Txt>}
+                : <Txt v="note" color={colors.muted} style={{ marginTop: space.md }}>{b.message || 'Your teacher has not added the class link yet.'}</Txt>}
             </Card>
           ))}
           {data.enrollments.length > 0 && (
@@ -50,8 +50,8 @@ export function ClassesScreen() {
                 const key = `${e.batchId || e.subjectId}-${i}`;
                 return (
                   <Card key={key} style={{ marginBottom: space.md }}>
-                    <View style={[s.row, { gap: 8 }]}><Txt v="heading" style={{ flex: 1 }}>{titleCase(e.subjectId)}</Txt>{!!e.tutoringStatus && <Pill text={titleCase(String(e.tutoringStatus).toLowerCase())} />}</View>
-                    <Txt color={colors.muted} style={{ marginTop: 4 }}>{[e.teacherName || 'Teacher not assigned yet', e.slotTime].filter(Boolean).join(' · ')}</Txt>
+                    <View style={[s.row, { gap: space.sm }]}><Txt v="heading" style={{ flex: 1 }}>{titleCase(e.subjectId)}</Txt>{!!e.tutoringStatus && <Pill text={titleCase(String(e.tutoringStatus).toLowerCase())} />}</View>
+                    <Txt v="note" color={colors.muted} style={{ marginTop: space.xs }}>{[e.teacherName || 'Teacher not assigned yet', e.slotTime].filter(Boolean).join(' · ')}</Txt>
                     {e.allowPayment === true && !!e.amount && <Btn title={`Pay ${rupees(Number(e.amount))}`} loading={paying === key} disabled={!!paying && paying !== key} onPress={() => payFor(e, key)} style={{ marginTop: space.lg }} />}
                   </Card>
                 );
@@ -63,4 +63,4 @@ export function ClassesScreen() {
     </Screen>
   );
 }
-const Line = ({ icon: Icon, text }: { icon: typeof Users; text: string }) => (text ? <View style={[s.row, { gap: 8 }]}><Icon size={17} color={colors.muted} /><Txt style={{ flex: 1 }}>{text}</Txt></View> : null);
+const Line = ({ icon: Icon, text }: { icon: typeof Users; text: string }) => (text ? <View style={[s.row, { gap: space.sm }]}><Icon size={size.iconSm} color={colors.muted} /><Txt style={{ flex: 1 }}>{text}</Txt></View> : null);

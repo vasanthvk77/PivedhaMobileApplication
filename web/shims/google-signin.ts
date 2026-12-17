@@ -16,15 +16,20 @@ export const GoogleSignin = {
   signOut: async () => null,
   async signIn() {
     await loadScript(SRC);
-    const token = await new Promise<string>((resolve, reject) => {
-      (window as any).google.accounts.oauth2.initTokenClient({
-        client_id: clientId, scope: 'openid email profile', prompt: 'select_account',
-        callback: (r: any) => (r.access_token ? resolve(r.access_token) : reject(fail(r.error === 'access_denied' ? statusCodes.SIGN_IN_CANCELLED : String(r.error)))),
-        error_callback: (e: any) => reject(fail(e?.type === 'popup_closed' ? statusCodes.SIGN_IN_CANCELLED : String(e?.type))),
-      }).requestAccessToken();
-    });
-    const u = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json());
-    if (!u.email) throw fail('no_email');
-    return { type: 'success', data: { user: { email: u.email as string } } };
+    // Google gives a web page an ID token only through its own button, so that button is shown on top of the page.
+    const gid = (window as any).google.accounts.id;
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5)';
+    const button = box.appendChild(document.createElement('div'));
+    document.body.append(box);
+    try {
+      const idToken = await new Promise<string>((resolve, reject) => {
+        box.onclick = e => { if (e.target === box) reject(fail(statusCodes.SIGN_IN_CANCELLED)); };
+        gid.initialize({ client_id: clientId, callback: (r: { credential: string }) => resolve(r.credential) });
+        gid.renderButton(button, { size: 'large', text: 'continue_with' });
+      });
+      const part = idToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return { type: 'success', data: { idToken, user: { email: JSON.parse(atob(part)).email as string } } };
+    } finally { box.remove(); }
   },
 };

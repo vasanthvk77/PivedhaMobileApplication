@@ -10,10 +10,11 @@ import { apiPost, errorText } from '../lib/api';
 import { track } from '../lib/analytics';
 import { classLabel, clock, hms, mathText, titleCase } from '../lib/format';
 import { Answer, AnswerFile, Question, TestSession, answerLetters, clearSession, hasAnswer, letter, loadSession, questionsOf, saveSession } from '../lib/testSession';
+import { isProtected, useProtect } from '../protect';
 import { useLoad } from '../lib/useLoad';
 import { ScreenProps } from '../navigation/types';
 import { toast } from '../store/toast';
-import { colors, radius, space } from '../theme';
+import { colors, radius, size, space, text } from '../theme';
 import { Mark, Suggestion, scoreColor } from './ResultsScreen';
 
 const MAX_FILE = 10 * 1024 * 1024;
@@ -25,6 +26,7 @@ type Checked = { correct: number; total: number; suggestions: string; byId: Reco
 
 export function TakeTestScreen({ route, navigation }: ScreenProps<'TakeTest'>) {
   const { id } = route.params;
+  useProtect('test');
   const { data, error, loading, retry } = useLoad(async () => {
     const [test, saved] = await Promise.all([apiPost('/api/question/getByIdentifier', { identifier: id }), loadSession(id)]);
     if (!test || test.success === false) throw new Error(test?.message || 'This test is not available.');
@@ -151,8 +153,8 @@ function Running({ id, test, questions, saved, leave }: { id: string; test: any;
     return (
       <Screen header={<Header title="Before you start" />} footer={<Btn title="Start test" onPress={start} />}>
         <Txt v="display">{title}</Txt>
-        <Txt color={colors.muted} style={{ marginTop: 4 }}>{[titleCase(test.subject), classLabel(test.standard)].filter(Boolean).join(' · ')}</Txt>
-        <View style={{ flexDirection: 'row', gap: space.md, marginTop: space.xl }}>
+        <Txt v="note" color={colors.muted} style={{ marginTop: space.xs }}>{[titleCase(test.subject), classLabel(test.standard)].filter(Boolean).join(' · ')}</Txt>
+        <View style={{ flexDirection: 'row', gap: space.md, marginTop: space.lg }}>
           <Stat value={String(questions.length)} label="questions" />
           <Stat value={minutes ? String(minutes) : 'None'} label={minutes ? (minutes === 1 ? 'minute' : 'minutes') : 'time limit'} />
           <Stat value={String(questions.reduce((n, x) => n + x.mark, 0))} label="marks" />
@@ -165,7 +167,7 @@ function Running({ id, test, questions, saved, leave }: { id: string; test: any;
               minutes > 0 && 'The clock keeps running if you close the app.',
               !written && 'Mark a question for review to find it again quickly.',
               'Leaving the test deletes your answers.',
-            ].filter(Boolean).map(t => <View key={t as string} style={{ flexDirection: 'row', gap: 10 }}><Check size={19} color={colors.success} /><Txt style={{ flex: 1 }}>{t}</Txt></View>)}
+            ].filter(Boolean).map(t => <View key={t as string} style={{ flexDirection: 'row', gap: space.sm }}><Check size={size.iconMd} color={colors.success} /><Txt style={{ flex: 1 }}>{t}</Txt></View>)}
           </Card>
         </Section>
         {!!test.instructions && <Section title="Instructions"><Card><Txt>{test.instructions}</Txt></Card></Section>}
@@ -186,7 +188,7 @@ function Running({ id, test, questions, saved, leave }: { id: string; test: any;
     return (
       <Screen header={<Header title={title} right={<IconBtn icon={Flag} label="Report a problem" onPress={() => setReport(true)} />} />} footer={<Btn title="Done" onPress={leave} />}>
         <View style={{ alignItems: 'center', paddingVertical: space.lg }}>
-          <Ring value={percent} size={148} stroke={13} color={scoreColor(percent)}>
+          <Ring value={percent} size={144} stroke={12} color={scoreColor(percent)}>
             <Txt v="display" allowFontScaling={false}>{percent}%</Txt>
             <Txt v="small" color={colors.muted} allowFontScaling={false}>{checked.correct} of {checked.total}</Txt>
           </Ring>
@@ -197,7 +199,7 @@ function Running({ id, test, questions, saved, leave }: { id: string; test: any;
           <View style={{ gap: space.md }}>
             {questions.map((x, i) => (
               <Card key={x.id}>
-                <View style={[s.row, { justifyContent: 'space-between', marginBottom: 8 }]}><Txt v="label" color={colors.muted}>Question {i + 1}</Txt><Mark ok={!!checked.byId[x.id]?.ok} skipped={!hasAnswer(run.answers[x.id])} /></View>
+                <View style={[s.row, { justifyContent: 'space-between', marginBottom: space.sm }]}><Txt v="label" color={colors.muted}>Question {i + 1}</Txt><Mark ok={!!checked.byId[x.id]?.ok} skipped={!hasAnswer(run.answers[x.id])} /></View>
                 <QuestionText q={x} />
                 <Options q={x} answer={run.answers[x.id]} result={checked.byId[x.id]} />
               </Card>
@@ -223,7 +225,7 @@ function Running({ id, test, questions, saved, leave }: { id: string; test: any;
             <View style={s.row}>
               {remaining !== null && (
                 <View style={[s.row, st.clock, low && { backgroundColor: colors.dangerSoft }]} accessible accessibilityLabel={`${Math.ceil(remaining / 60)} minutes left`}>
-                  <Clock3 size={15} color={low ? colors.danger : colors.primary} />
+                  <Clock3 size={size.iconSm} color={low ? colors.danger : colors.primary} />
                   <Txt v="label" allowFontScaling={false} color={low ? colors.danger : colors.primary} style={{ fontVariant: ['tabular-nums'] }}>{clock(remaining)}</Txt>
                 </View>
               )}
@@ -239,11 +241,11 @@ function Running({ id, test, questions, saved, leave }: { id: string; test: any;
           {last || expired ? <Btn kind="amber" title="Submit" loading={busy} onPress={askSubmit} style={{ flex: 2 }} /> : <Btn title="Next" disabled={busy} onPress={() => go(run.index + 1)} style={{ flex: 2 }} />}
         </View>
       )}>
-      <ScrollView showsVerticalScrollIndicator={false} key={`question-${q.id}`} contentContainerStyle={{ padding: space.xl, paddingBottom: 40 }}>
+      <ScrollView showsVerticalScrollIndicator={false} key={`question-${q.id}`} contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }}>
         {(!!problem || expired) && (
-          <Card style={{ backgroundColor: colors.dangerSoft, borderColor: '#F3C9C9', marginBottom: space.lg }}>
+          <Card style={{ backgroundColor: colors.dangerSoft, borderColor: colors.dangerBorder, marginBottom: space.lg }}>
             <Txt v="label" color={colors.danger}>{problem ? 'Not submitted yet' : "Time's up"}</Txt>
-            <Txt style={{ marginTop: 2 }}>{problem || (written && !run.file ? 'Upload the PDF of your answers to finish. It will be marked as late.' : 'Submitting your answers.')}</Txt>
+            <Txt style={{ marginTop: space.xs }}>{problem || (written && !run.file ? 'Upload the PDF of your answers to finish. It will be marked as late.' : 'Submitting your answers.')}</Txt>
             {!!problem && <Btn small kind="danger" title="Try again" loading={busy} onPress={submit} style={{ marginTop: space.md, backgroundColor: colors.white }} />}
           </Card>
         )}
@@ -252,8 +254,8 @@ function Running({ id, test, questions, saved, leave }: { id: string; test: any;
           <View style={s.row}>
             <IconBtn icon={Flag} label="Report a problem with this question" color={colors.muted} onPress={() => setReport(true)} />
             <Pressable accessibilityRole="button" accessibilityState={{ selected: marked }} disabled={expired} onPress={() => patch({ marked: { ...run.marked, [q.id]: !marked } })} style={[s.row, st.review, marked && { backgroundColor: colors.amberSoft }]}>
-              <Bookmark size={17} color={marked ? '#8A4E00' : colors.muted} fill={marked ? colors.amber : 'transparent'} />
-              <Txt v="label" color={marked ? '#8A4E00' : colors.muted} style={{ fontSize: 14 }}>{marked ? 'For review' : 'Review later'}</Txt>
+              <Bookmark size={size.iconSm} color={marked ? colors.amberText : colors.muted} fill={marked ? colors.amber : 'transparent'} />
+              <Txt v="label" color={marked ? colors.amberText : colors.muted}>{marked ? 'For review' : 'Review later'}</Txt>
             </Pressable>
           </View>
         </View>
@@ -267,20 +269,20 @@ function Running({ id, test, questions, saved, leave }: { id: string; test: any;
           <>
             {q.type === 'multi' && <Txt v="small" color={colors.muted} style={{ marginTop: space.md }}>Choose all that apply.</Txt>}
             <Options q={q} answer={run.answers[q.id]} onAnswer={expired ? undefined : answer} />
-            {hasAnswer(run.answers[q.id]) && !expired && <Btn small kind="ghost" title="Clear answer" onPress={() => answer(q.type === 'multi' ? [] : '')} style={{ alignSelf: 'flex-start', marginTop: 6 }} />}
+            {hasAnswer(run.answers[q.id]) && !expired && <Btn small kind="ghost" title="Clear answer" onPress={() => answer(q.type === 'multi' ? [] : '')} style={{ alignSelf: 'flex-start', marginTop: space.sm }} />}
           </>
         )}
       </ScrollView>
 
       <Sheet open={map} onClose={() => setMap(false)} title="All questions">
-        <Txt color={colors.muted} style={{ marginBottom: space.lg }}>{done} of {questions.length} answered</Txt>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        <Txt v="note" color={colors.muted} style={{ marginBottom: space.lg }}>{done} of {questions.length} answered</Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
           {questions.map((x, i) => {
             const a = written ? !!run.file : hasAnswer(run.answers[x.id]);
             const m = run.marked[x.id];
             return (
               <Pressable key={x.id} onPress={() => go(i)} accessibilityRole="button" accessibilityLabel={`Question ${i + 1}, ${a ? 'answered' : 'not answered'}${m ? ', for review' : ''}`}
-                style={[st.cell, run.visited[x.id] && { borderColor: colors.faint }, a && { backgroundColor: colors.primary, borderColor: colors.primary }, i === run.index && { borderColor: colors.amber, borderWidth: 2.5 }]}>
+                style={[st.cell, run.visited[x.id] && { borderColor: colors.faint }, a && { backgroundColor: colors.primary, borderColor: colors.primary }, i === run.index && { borderColor: colors.amber, borderWidth: 2 }]}>
                 <Txt v="label" color={a ? colors.white : colors.ink} allowFontScaling={false}>{i + 1}</Txt>
                 {m && <View style={st.dot} />}
               </Pressable>
@@ -288,9 +290,9 @@ function Running({ id, test, questions, saved, leave }: { id: string; test: any;
           })}
         </View>
         <View style={[s.row, { gap: space.lg, marginVertical: space.lg }]}>
-          <View style={[s.row, { gap: 6 }]}><View style={[st.key, { backgroundColor: colors.primary }]} /><Txt v="small">Answered</Txt></View>
-          <View style={[s.row, { gap: 6 }]}><View style={[st.key, { borderWidth: 1.5, borderColor: colors.faint }]} /><Txt v="small">Not answered</Txt></View>
-          <View style={[s.row, { gap: 6 }]}><View style={[st.key, { backgroundColor: colors.amber }]} /><Txt v="small">For review</Txt></View>
+          <View style={[s.row, { gap: space.sm }]}><View style={[st.key, { backgroundColor: colors.primary }]} /><Txt v="small">Answered</Txt></View>
+          <View style={[s.row, { gap: space.sm }]}><View style={[st.key, { borderWidth: 1.5, borderColor: colors.faint }]} /><Txt v="small">Not answered</Txt></View>
+          <View style={[s.row, { gap: space.sm }]}><View style={[st.key, { backgroundColor: colors.amber }]} /><Txt v="small">For review</Txt></View>
         </View>
         <Btn kind="amber" title="Submit test" loading={busy} onPress={() => { setMap(false); setTimeout(askSubmit, 350); }} />
       </Sheet>
@@ -302,7 +304,7 @@ function Running({ id, test, questions, saved, leave }: { id: string; test: any;
 const QuestionText = ({ q, large }: { q: Question; large?: boolean }) => (
   <>
     {!!q.passage && <View style={st.passage}><Txt>{mathText(q.passage)}</Txt></View>}
-    <Txt selectable style={large ? { fontSize: 18, lineHeight: 27 } : undefined}>{mathText(q.text)}</Txt>
+    <Txt selectable={!isProtected('test')} style={large ? { fontSize: text.title, lineHeight: 28 } : undefined}>{mathText(q.text)}</Txt>
   </>
 );
 
@@ -311,7 +313,7 @@ function Options({ q, answer, onAnswer, result }: { q: Question; answer?: Answer
   const multi = q.type === 'multi';
   const right: string[] = (result?.answer || '').toUpperCase().match(/\b[A-Z]\b/g) || [];
   return (
-    <View style={{ gap: 10, marginTop: space.lg }}>
+    <View style={{ gap: space.md, marginTop: space.lg }}>
       {q.options.map((o, i) => {
         const on = Array.isArray(answer) ? answer.includes(o) : answer === o;
         const good = result && ((result.ok && on) || right.includes(letter(i)));
@@ -323,7 +325,7 @@ function Options({ q, answer, onAnswer, result }: { q: Question; answer?: Answer
             accessibilityLabel={`${letter(i)}. ${o}${good ? ', correct answer' : bad ? ', your answer, wrong' : ''}`}
             onPress={() => onAnswer!(multi ? (on ? list.filter(x => x !== o) : [...list, o]) : o)}
             style={({ pressed }) => [s.row, st.option, { borderColor: tone, backgroundColor: good ? colors.successSoft : bad ? colors.dangerSoft : on ? colors.primarySoft : colors.white }, pressed && { opacity: 0.8 }]}>
-            <View style={[st.letter, multi && { borderRadius: 9 }, (on || good) && { backgroundColor: tone }]}>
+            <View style={[st.letter, multi && { borderRadius: radius.md }, (on || good) && { backgroundColor: tone }]}>
               <Txt v="label" allowFontScaling={false} color={on || good ? colors.white : colors.muted}>{letter(i)}</Txt>
             </View>
             <Txt style={{ flex: 1 }}>{mathText(o)}</Txt>
@@ -354,13 +356,13 @@ function AnswerUpload({ file, disabled, onChange }: { file: AnswerFile | null; d
     <Section title="Your answers">
       {file ? (
         <Card style={[s.row, { gap: space.md }]}>
-          <FileText size={26} color={colors.primary} />
+          <FileText size={size.iconLg} color={colors.primary} />
           <View style={{ flex: 1 }}><Txt v="label" numberOfLines={1}>{file.name}</Txt><Txt v="small" color={colors.muted}>{file.size ? `${(file.size / 1048576).toFixed(1)} MB · ` : ''}Ready to submit</Txt></View>
           <IconBtn icon={Trash2} label="Remove file" color={colors.danger} onPress={() => !disabled && onChange(null)} />
         </Card>
       ) : (
         <Pressable onPress={choose} disabled={busy || disabled} accessibilityRole="button" style={({ pressed }) => [st.upload, (pressed || busy) && { opacity: 0.6 }]}>
-          <Upload size={26} color={colors.primary} />
+          <Upload size={size.iconLg} color={colors.primary} />
           <Txt v="label" color={colors.primary}>{busy ? 'Opening files' : 'Choose a PDF'}</Txt>
           <Txt v="small" color={colors.muted}>One file with answers to all questions, up to 10 MB</Txt>
         </Pressable>
@@ -368,16 +370,16 @@ function AnswerUpload({ file, disabled, onChange }: { file: AnswerFile | null; d
     </Section>
   );
 }
-const Stat = ({ value, label }: { value: string; label: string }) => <Card style={{ flex: 1, alignItems: 'center', paddingHorizontal: 6 }}><Txt v="title" color={colors.primary}>{value}</Txt><Txt v="small" color={colors.muted}>{label}</Txt></Card>;
+const Stat = ({ value, label }: { value: string; label: string }) => <Card style={{ flex: 1, alignItems: 'center', paddingHorizontal: space.sm }}><Txt v="title" color={colors.primary}>{value}</Txt><Txt v="small" color={colors.muted}>{label}</Txt></Card>;
 
 const st = StyleSheet.create({
-  clock: { gap: 5, backgroundColor: colors.primarySoft, borderRadius: radius.pill, paddingHorizontal: 11, minHeight: 34 },
-  review: { gap: 6, minHeight: 40, paddingHorizontal: 12, borderRadius: radius.pill },
+  clock: { gap: space.xs, backgroundColor: colors.primarySoft, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: size.chip },
+  review: { gap: space.sm, minHeight: size.controlSmall, paddingHorizontal: space.md, borderRadius: radius.pill },
   passage: { borderRadius: radius.md, backgroundColor: colors.primarySoft, padding: space.lg, marginBottom: space.lg },
-  option: { gap: 12, borderWidth: 1.5, borderRadius: radius.md, padding: 12, minHeight: 58 },
-  letter: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
-  cell: { width: 48, height: 48, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  dot: { position: 'absolute', top: -3, right: -3, width: 13, height: 13, borderRadius: 7, backgroundColor: colors.amber, borderWidth: 2, borderColor: colors.white },
-  key: { width: 14, height: 14, borderRadius: 5 },
-  upload: { alignItems: 'center', gap: 6, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.primary, borderRadius: radius.lg, backgroundColor: colors.primarySoft, padding: space.xxl },
+  option: { gap: space.md, borderWidth: 1.5, borderRadius: radius.md, padding: space.md, minHeight: size.row },
+  letter: { width: size.marker, height: size.marker, borderRadius: radius.pill, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
+  cell: { width: size.control, height: size.control, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  dot: { position: 'absolute', top: -3, right: -3, width: 12, height: 12, borderRadius: radius.pill, backgroundColor: colors.amber, borderWidth: 2, borderColor: colors.white },
+  key: { width: 16, height: 16, borderRadius: radius.sm },
+  upload: { alignItems: 'center', gap: space.sm, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.primary, borderRadius: radius.lg, backgroundColor: colors.primarySoft, padding: space.xl },
 });

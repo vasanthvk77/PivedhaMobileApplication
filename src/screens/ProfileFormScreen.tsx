@@ -9,7 +9,7 @@ import { useLoad } from '../lib/useLoad';
 import { useNav } from '../navigation/types';
 import { useSession } from '../store/session';
 import { toast } from '../store/toast';
-import { colors, radius, space } from '../theme';
+import { colors, radius, size, space } from '../theme';
 
 type Standard = { identifier: string; shortDescription?: string };
 
@@ -68,35 +68,37 @@ function ProfileForm({ first, onSaved }: { first: boolean; onSaved: () => void }
   const uri = photo || fileUrl(user?.profilePhoto);
   return (
     <>
-      <Pressable onPress={pickPhoto} accessibilityRole="button" accessibilityLabel="Choose a profile photo" style={{ alignSelf: 'center', marginBottom: space.xl }}>
-        <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-          {uri ? <Image source={{ uri }} style={{ width: 96, height: 96 }} /> : <Txt v="display" color={colors.primary}>{(f.firstName[0] || 'π').toUpperCase()}</Txt>}
+      <Pressable onPress={pickPhoto} accessibilityRole="button" accessibilityLabel="Choose a profile photo" style={{ alignSelf: 'center', marginBottom: space.lg }}>
+        <View style={{ width: size.avatarXl, height: size.avatarXl, borderRadius: radius.pill, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+          {uri ? <Image source={{ uri }} style={{ width: size.avatarXl, height: size.avatarXl }} /> : <Txt v="display" color={colors.primary}>{(f.firstName[0] || 'π').toUpperCase()}</Txt>}
         </View>
-        <View style={{ position: 'absolute', right: -2, bottom: -2, width: 34, height: 34, borderRadius: 17, backgroundColor: colors.amber, borderWidth: 3, borderColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
-          <Camera size={15} color={colors.white} />
+        <View style={{ position: 'absolute', right: -2, bottom: -2, width: size.marker, height: size.marker, borderRadius: radius.pill, backgroundColor: colors.amber, borderWidth: 2, borderColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <Camera size={size.iconSm} color={colors.white} />
         </View>
       </Pressable>
-      <Field label="First name" value={f.firstName} onChangeText={set('firstName')} error={errors.firstName} autoComplete="given-name" />
-      <Field label="Last name" value={f.lastName} onChangeText={set('lastName')} error={errors.lastName} autoComplete="family-name" />
+      <View style={{ flexDirection: 'row', gap: space.md }}>
+        <View style={{ flex: 1, minWidth: 0 }}><Field label="First name" value={f.firstName} onChangeText={set('firstName')} error={errors.firstName} autoComplete="given-name" /></View>
+        <View style={{ flex: 1, minWidth: 0 }}><Field label="Last name" value={f.lastName} onChangeText={set('lastName')} error={errors.lastName} autoComplete="family-name" /></View>
+      </View>
       <Field label="Email" value={f.email} onChangeText={set('email')} error={errors.email} editable={first && !user?.email} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
       <Field label="Phone" value={f.phone} onChangeText={set('phone')} error={errors.phone} editable={first && !user?.phone} keyboardType="number-pad" maxLength={10} />
-      <Txt v="label" style={{ fontSize: 14, marginBottom: 6 }}>Class</Txt>
-      {standards.loading ? <Bone h={46} r={radius.md} /> : standards.error ? (
+      <Txt v="label" style={{ marginBottom: space.xs }}>Class</Txt>
+      {standards.loading ? <Bone h={size.controlSmall} r={radius.md} /> : standards.error ? (
         <Btn kind="soft" small title="Classes didn't load. Try again" onPress={standards.retry} />
       ) : (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           {(standards.data || []).map(x => {
             const on = x.identifier === f.standard;
             return (
-              <Pressable key={x.identifier} onPress={() => set('standard')(x.identifier)} accessibilityRole="radio" accessibilityState={{ checked: on }} style={[s.chip, s.row, { gap: 6, minHeight: 46 }, on && s.chipOn]}>
-                {on && <Check size={16} color={colors.white} />}
+              <Pressable key={x.identifier} onPress={() => set('standard')(x.identifier)} accessibilityRole="radio" accessibilityState={{ checked: on }} style={[s.chip, s.row, { gap: space.sm, minHeight: size.controlSmall }, on && s.chipOn]}>
+                {on && <Check size={size.iconSm} color={colors.white} />}
                 <Txt v="label" color={on ? colors.white : colors.ink}>{x.shortDescription || x.identifier}</Txt>
               </Pressable>
             );
           })}
         </View>
       )}
-      {!!errors.standard && <Txt v="small" color={colors.danger} style={{ marginTop: 4 }}>{errors.standard}</Txt>}
+      {!!errors.standard && <Txt v="small" color={colors.danger} style={{ marginTop: space.xs }}>{errors.standard}</Txt>}
       <View style={{ height: space.lg }} />
       <Field label="School (optional)" value={f.schoolInformation} onChangeText={set('schoolInformation')} />
       <Btn title={first ? 'Start learning' : 'Save changes'} loading={busy} onPress={submit} />
@@ -110,10 +112,10 @@ export function CompleteProfileScreen() {
   return (
     <KeyboardSafe>
       <Screen>
-        <Txt v="display" style={{ marginTop: space.xl }}>Set up your profile</Txt>
-        <Txt color={colors.muted} style={{ marginTop: 4, marginBottom: space.xxl }}>Your class decides which notes, papers and tests you see.</Txt>
+        <Txt v="display" style={{ marginTop: space.lg }}>Set up your profile</Txt>
+        <Txt v="note" color={colors.muted} style={{ marginTop: space.xs, marginBottom: space.xl }}>Your class decides which notes, papers and tests you see.</Txt>
         <ProfileForm first onSaved={() => {}} />
-        <Btn kind="ghost" title="Use a different number" onPress={() => signOut()} style={{ marginTop: 4 }} />
+        <Btn kind="ghost" title="Use a different number" onPress={() => signOut()} style={{ marginTop: space.xs }} />
       </Screen>
     </KeyboardSafe>
   );

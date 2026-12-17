@@ -10,7 +10,7 @@ import { colors, space } from '../theme';
 
 const STATUS: Record<string, [string, string, string]> = {
   OPEN: ['Received', colors.primary, colors.primarySoft],
-  INPROGRESS: ['Being looked at', '#8A4E00', colors.amberSoft],
+  INPROGRESS: ['Being looked at', colors.amberText, colors.amberSoft],
   RESOLVED: ['Fixed', colors.success, colors.successSoft],
   CLOSED: ['Closed', colors.muted, colors.track],
 };
@@ -31,12 +31,12 @@ export function TicketsScreen() {
             const [label, fg, bg] = STATUS[String(t.ticketStatus || 'OPEN').toUpperCase().replace(/[\s_-]+/g, '')] || STATUS.OPEN;
             return (
               <Card key={t.identifier || i}>
-                <View style={[s.row, { gap: 8, justifyContent: 'space-between' }]}>
+                <View style={[s.row, { gap: space.sm, justifyContent: 'space-between' }]}>
                   <Txt v="label" style={{ flex: 1 }}>{ISSUES[t.issueType] || titleCase(t.issueType)}</Txt>
                   <Pill text={label} color={fg} bg={bg} />
                 </View>
-                <Txt style={{ marginTop: 6 }}>{t.description}</Txt>
-                <Txt v="small" color={colors.muted} style={{ marginTop: 8 }}>{[t.questionId && `Question ${t.questionId}`, titleCase(t.examId), formatDate(t.creationTime)].filter(Boolean).join(' · ')}</Txt>
+                <Txt style={{ marginTop: space.sm }}>{t.description}</Txt>
+                <Txt v="small" color={colors.muted} style={{ marginTop: space.sm }}>{[t.questionId && `Question ${t.questionId}`, titleCase(t.examId), formatDate(t.creationTime)].filter(Boolean).join(' · ')}</Txt>
               </Card>
             );
           })}

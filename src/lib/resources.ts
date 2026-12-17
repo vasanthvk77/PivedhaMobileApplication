@@ -20,6 +20,8 @@ export type Resource = {
   /** "Paid now": chapter-test papers. Free papers sit under Previous year. */
   locked: boolean;
   pdf: string | null;
+  /** e-books and reference books have their own cover */
+  image: string | null;
 };
 
 export function toResource(d: any): Resource {
@@ -37,6 +39,7 @@ export function toResource(d: any): Resource {
     enabled: d.isEnabled === true,
     locked: d.isLocked === true,
     pdf: d.addFiles || null,
+    image: d.image || null,
   };
 }
 

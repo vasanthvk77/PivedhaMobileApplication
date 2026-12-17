@@ -13,7 +13,7 @@ export function parseDate(v?: string | null) {
   const d = new Date(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s) && !zoned ? `${s}Z` : s);
   return isNaN(d.getTime()) ? null : d;
 }
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export function formatDate(v?: string | null, withTime = false) {
   const d = parseDate(v);
   if (!d) return '';

@@ -7,7 +7,7 @@ import { Btn, KeyboardSafe, Txt, s, useKeyboardOpen } from '../components/ui';
 import { errorText } from '../lib/api';
 import { googleSignIn } from '../lib/google';
 import { requestOtp, useSession, verifyOtp } from '../store/session';
-import { colors, font, radius, space } from '../theme';
+import { colors, font, radius, size, space, text } from '../theme';
 
 export function LoginScreen() {
   const inset = useSafeAreaInsets();
@@ -63,20 +63,20 @@ export function LoginScreen() {
     <KeyboardSafe style={{ backgroundColor: colors.primary }}>
       <StatusBar barStyle="light-content" />
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }} bounces={false}>
-        <View style={[st.top, { paddingTop: inset.top + (typing ? 24 : 48) }, typing && { paddingBottom: 24 }]}>
+        <View style={[st.top, { paddingTop: inset.top + (typing ? space.xl : space.xxxl) }, typing && { paddingBottom: space.xl }]}>
           <Logo size={56} />
           {!typing && <>
-            <Txt v="display" color={colors.white} style={{ textAlign: 'center', marginTop: space.xxl }}>Your syllabus, one chapter at a time</Txt>
-            <Txt color={colors.sky} style={{ textAlign: 'center', marginTop: 8 }}>Notes, e-books, past papers and tests for CBSE</Txt>
+            <Txt v="display" color={colors.white} style={{ textAlign: 'center', marginTop: space.xl }}>Your syllabus, one chapter at a time</Txt>
+            <Txt v="note" color={colors.sky} style={{ textAlign: 'center', marginTop: space.sm }}>Notes, e-books, past papers and tests for CBSE</Txt>
           </>}
         </View>
-        <View style={[st.panel, { paddingBottom: (typing ? 0 : inset.bottom) + space.xxl }]}>
+        <View style={[st.panel, { paddingBottom: (typing ? 0 : inset.bottom) + space.xl }]}>
           {step === 'phone' ? (
             <>
               <Txt v="title">Sign in or create an account</Txt>
-              <Txt color={colors.muted} style={{ marginTop: 4, marginBottom: space.xl }}>We'll text you a 6-digit code.</Txt>
+              <Txt v="note" color={colors.muted} style={{ marginTop: space.xs, marginBottom: space.lg }}>We'll text you a 6-digit code.</Txt>
               <View style={[st.phone, !!error && { borderColor: colors.danger }]}>
-                <Txt v="label" color={colors.muted} style={{ fontSize: 18 }}>+91</Txt>
+                <Txt v="label" color={colors.muted} style={{ fontSize: text.body }}>+91</Txt>
                 <TextInput
                   value={phone} onChangeText={t => { setPhone(t.replace(/\D/g, '').slice(-10)); setError(''); }} onSubmitEditing={send}
                   keyboardType="number-pad" textContentType="telephoneNumber" autoComplete="tel" maxLength={14} placeholder="Phone number" placeholderTextColor={colors.faint}
@@ -87,12 +87,12 @@ export function LoginScreen() {
           ) : (
             <>
               <Txt v="title">Enter the code</Txt>
-              <View style={[s.row, { marginTop: 4, marginBottom: space.xl, flexWrap: 'wrap', columnGap: 8 }]}>
-                <Txt color={colors.muted}>Sent to +91 {phone}</Txt>
+              <View style={[s.row, { marginTop: space.xs, marginBottom: space.lg, flexWrap: 'wrap', columnGap: space.sm }]}>
+                <Txt v="note" color={colors.muted}>Sent to +91 {phone}</Txt>
                 <Pressable hitSlop={12} disabled={busy} accessibilityRole="button" onPress={() => { setStep('phone'); setError(''); }}><Txt v="label" color={colors.primary}>Change</Txt></Pressable>
               </View>
               {/* one real input under six boxes, so paste and SMS autofill work */}
-              <Pressable onPress={() => otpInput.current?.focus()} style={{ flexDirection: 'row', gap: 8 }}>
+              <Pressable onPress={() => otpInput.current?.focus()} style={{ flexDirection: 'row', gap: space.sm }}>
                 {Array.from({ length: 6 }, (_, i) => (
                   <View key={i} style={[st.digit, i === otp.length && { borderColor: colors.primary }, !!error && { borderColor: colors.danger }]}>
                     <Txt v="title" allowFontScaling={false}>{otp[i] || ''}</Txt>
@@ -107,21 +107,21 @@ export function LoginScreen() {
             </>
           )}
           {!!error && <Txt color={colors.danger} style={{ marginTop: space.md }} accessibilityLiveRegion="polite">{error}</Txt>}
-          <Btn title={step === 'phone' ? 'Send code' : 'Verify and continue'} loading={busy} disabled={googleBusy} onPress={step === 'phone' ? send : () => verify(otp)} style={{ marginTop: space.xl }} />
+          <Btn title={step === 'phone' ? 'Send code' : 'Verify and continue'} loading={busy} disabled={googleBusy} onPress={step === 'phone' ? send : () => verify(otp)} style={{ marginTop: space.lg }} />
           {step === 'phone' && (
             <>
-              <View style={[s.row, { gap: 12, marginVertical: space.lg }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <View style={[s.row, { gap: space.md, marginVertical: space.lg }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 <View style={st.line} /><Txt v="small" color={colors.muted}>or</Txt><View style={st.line} />
               </View>
               <Pressable onPress={withGoogle} disabled={busy || googleBusy} accessibilityRole="button" accessibilityLabel="Continue with Google" accessibilityState={{ busy: googleBusy }}
                 style={({ pressed }) => [s.btn, st.google, (pressed || busy) && { opacity: 0.6 }]}>
-                {googleBusy ? <ActivityIndicator color={colors.primary} /> : <><GoogleIcon /><Txt v="label">Continue with Google</Txt></>}
+                {googleBusy ? <ActivityIndicator color={colors.primary} /> : <><GoogleIcon /><Txt v="heading">Continue with Google</Txt></>}
               </Pressable>
               {!!googleError && <Txt color={colors.danger} style={{ marginTop: space.md }} accessibilityLiveRegion="polite">{googleError}</Txt>}
             </>
           )}
           {step === 'otp' && (
-            <Btn kind="ghost" title={wait > 0 ? `Resend code in ${wait}s` : 'Resend code'} disabled={wait > 0 || busy} onPress={send} style={{ marginTop: 4 }} />
+            <Btn kind="ghost" title={wait > 0 ? `Resend code in ${wait}s` : 'Resend code'} disabled={wait > 0 || busy} onPress={send} style={{ marginTop: space.xs }} />
           )}
         </View>
       </ScrollView>
@@ -130,11 +130,11 @@ export function LoginScreen() {
 }
 
 const st = StyleSheet.create({
-  top: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xxl, paddingBottom: 40 },
-  panel: { backgroundColor: colors.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: space.xl, paddingTop: space.xxl },
-  phone: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: space.lg, minHeight: 58 },
-  phoneInput: { flex: 1, fontFamily: font.semibold, fontSize: 18, color: colors.ink, letterSpacing: 1, paddingVertical: 10 },
+  top: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl, paddingBottom: space.xxl },
+  panel: { backgroundColor: colors.white, borderTopLeftRadius: radius.xxl, borderTopRightRadius: radius.xxl, padding: space.lg, paddingTop: space.xl },
+  phone: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: space.lg, minHeight: size.control },
+  phoneInput: { flex: 1, fontFamily: font.semibold, fontSize: text.body, color: colors.ink, letterSpacing: 1, paddingVertical: space.sm },
   line: { flex: 1, height: 1, backgroundColor: colors.border },
-  google: { backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.border },
-  digit: { flex: 1, height: 56, borderRadius: radius.sm, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  google: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
+  digit: { flex: 1, height: size.control, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
 });

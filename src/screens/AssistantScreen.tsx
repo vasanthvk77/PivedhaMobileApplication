@@ -2,12 +2,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { Copy, History, MessageSquarePlus, SendHorizontal, Sparkles, Trash2 } from 'lucide-react-native';
-import { Failed, IconBtn, Screen, Sheet, Txt, s, KeyboardSafe } from '../components/ui';
+import { Failed, IconBtn, Screen, Sheet, Txt, s, KeyboardSafe, useTabBarSpace } from '../components/ui';
 import { apiGet, apiPost, errorText } from '../lib/api';
 import { track } from '../lib/analytics';
 import { plainMath, timeAgo } from '../lib/format';
 import { toast } from '../store/toast';
-import { colors, font, radius, space } from '../theme';
+import { colors, font, radius, size, space, text, tones } from '../theme';
 
 type Msg = { id: string; text: string; mine: boolean; failed?: boolean };
 type Chat = { id: string | number; title?: string; updatedAt?: string; createdAt?: string };
@@ -24,6 +24,7 @@ export function AssistantScreen() {
   const [history, setHistory] = useState(false);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [error, setError] = useState('');
+  const bar = useTabBarSpace();
   const list = useRef<FlatList<Msg>>(null);
   const current = useRef<Chat['id'] | null>(null);
   current.current = active;
@@ -104,7 +105,7 @@ export function AssistantScreen() {
   return (
     <KeyboardSafe>
       <Screen tab scroll={false} header={(
-        <View style={[s.row, { paddingLeft: space.xl, paddingRight: space.sm, minHeight: 60 }]}>
+        <View style={[s.row, { paddingLeft: space.lg, paddingRight: space.sm, minHeight: size.row }]}>
           <Txt v="title" style={{ flex: 1 }} accessibilityRole="header">Ask AI</Txt>
           <IconBtn icon={History} label="Your chats" onPress={() => setHistory(true)} />
           <IconBtn icon={MessageSquarePlus} label="New chat" onPress={newChat} />
@@ -113,31 +114,31 @@ export function AssistantScreen() {
         {state === 'loading' ? <ActivityIndicator color={colors.primary} size="large" style={{ flex: 1 }} /> : state === 'error' ? <Failed message={error} onRetry={load} /> : (
           <FlatList showsVerticalScrollIndicator={false}
             ref={list} data={msgs} keyExtractor={m => m.id} keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ padding: space.xl, gap: space.md, flexGrow: 1 }}
+            contentContainerStyle={{ padding: space.lg, gap: space.md, flexGrow: 1 }}
             onContentSizeChange={() => msgs.length && list.current?.scrollToEnd({ animated: true })}
             ListEmptyComponent={(
-              <View style={{ flex: 1, justifyContent: 'center', paddingBottom: 30 }}>
-                <View style={st.spark}><Sparkles size={26} color={colors.primary} /></View>
+              <View style={{ flex: 1, justifyContent: 'center', paddingBottom: space.xxl }}>
+                <View style={st.spark}><Sparkles size={size.iconLg} color={tones.purple.fg} /></View>
                 <Txt v="display" style={{ marginTop: space.lg }}>What are you stuck on?</Txt>
-                <Txt color={colors.muted} style={{ marginTop: 4, marginBottom: space.xl }}>Ask about any subject. Each answer uses AI credits.</Txt>
+                <Txt v="note" color={colors.muted} style={{ marginTop: space.xs, marginBottom: space.lg }}>Ask about any subject. Each answer uses AI credits.</Txt>
                 {IDEAS.map(i => <Pressable key={i} onPress={() => ask(i)} accessibilityRole="button" style={({ pressed }) => [st.idea, pressed && { opacity: 0.7 }]}><Txt v="label" color={colors.primary}>{i}</Txt></Pressable>)}
               </View>
             )}
             renderItem={({ item: m }) => (m.mine ? <View style={st.mine}><Txt color={colors.white}>{m.text}</Txt></View> : (
               <View style={st.bot}>
                 <Rich text={m.text} />
-                <Pressable hitSlop={10} accessibilityRole="button" onPress={() => { Clipboard.setString(m.text); toast.success('Answer copied'); }} style={[s.row, { gap: 6, marginTop: 10, alignSelf: 'flex-start' }]}>
-                  <Copy size={15} color={colors.muted} /><Txt v="small" color={colors.muted}>Copy</Txt>
+                <Pressable hitSlop={10} accessibilityRole="button" onPress={() => { Clipboard.setString(m.text); toast.success('Answer copied'); }} style={[s.row, { gap: space.sm, marginTop: space.md, alignSelf: 'flex-start' }]}>
+                  <Copy size={size.iconSm} color={colors.muted} /><Txt v="small" color={colors.muted}>Copy</Txt>
                 </Pressable>
               </View>
             ))}
-            ListFooterComponent={busy ? <View style={[st.bot, s.row, { gap: 10 }]}><ActivityIndicator color={colors.primary} /><Txt color={colors.muted}>Thinking it through</Txt></View> : undefined}
+            ListFooterComponent={busy ? <View style={[st.bot, s.row, { gap: space.sm }]}><ActivityIndicator color={colors.primary} /><Txt v="note" color={colors.muted}>Thinking it through</Txt></View> : undefined}
           />
         )}
         {state === 'ready' && (
-          <View style={st.bar}>
+          <View style={[st.bar, { paddingBottom: bar + space.sm }]}>
             {full ? (
-              <Pressable onPress={newChat} accessibilityRole="button" style={{ flex: 1, paddingVertical: 12 }}><Txt v="label" color={colors.primary}>This chat is full. Start a new one</Txt></Pressable>
+              <Pressable onPress={newChat} accessibilityRole="button" style={{ flex: 1, paddingVertical: space.md }}><Txt v="label" color={colors.primary}>This chat is full. Start a new one</Txt></Pressable>
             ) : (
               <>
                 <TextInput value={text} onChangeText={setText} placeholder="Type your question" placeholderTextColor={colors.faint} accessibilityLabel="Your question" multiline style={st.input} />
@@ -148,10 +149,10 @@ export function AssistantScreen() {
         )}
       </Screen>
       <Sheet open={history} onClose={() => setHistory(false)} title="Your chats">
-        {chats.length === 0 && <Txt color={colors.muted} style={{ paddingBottom: space.xl }}>You haven't asked anything yet.</Txt>}
+        {chats.length === 0 && <Txt v="note" color={colors.muted} style={{ paddingBottom: space.lg }}>You haven't asked anything yet.</Txt>}
         {chats.map(c => (
           <View key={c.id} style={[s.row, { borderTopWidth: 1, borderTopColor: colors.border }]}>
-            <Pressable disabled={busy} onPress={() => openChat(c.id)} accessibilityRole="button" style={{ flex: 1, paddingVertical: 14 }}>
+            <Pressable disabled={busy} onPress={() => openChat(c.id)} accessibilityRole="button" style={{ flex: 1, paddingVertical: space.md }}>
               <Txt v="label" numberOfLines={1} color={c.id === active ? colors.primary : colors.ink}>{c.title || 'New chat'}</Txt>
               <Txt v="small" color={colors.muted}>{timeAgo(c.updatedAt || c.createdAt)}</Txt>
             </Pressable>
@@ -166,14 +167,14 @@ export function AssistantScreen() {
 /** Headings, bullets, bold and code from the model's Markdown. */
 function Rich({ text }: { text: string }) {
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: space.sm }}>
       {plainMath(text).split('\n').map((raw, i) => {
         const line = raw.trim();
         if (!line || /^[-*_]{3,}$/.test(line)) return null;
         const head = /^#{1,6}\s+(.*)/.exec(line);
-        if (head) return <Txt key={i} v="heading" selectable style={{ marginTop: 6 }}>{inline(head[1])}</Txt>;
+        if (head) return <Txt key={i} v="heading" selectable style={{ marginTop: space.sm }}>{inline(head[1])}</Txt>;
         const item = /^([-*•]|\d+[.)])\s+(.*)/.exec(line);
-        if (item) return <View key={i} style={{ flexDirection: 'row', gap: 8, paddingLeft: 2 }}><Txt color={colors.amber} style={{ fontFamily: font.bold }}>{/\d/.test(item[1]) ? item[1] : '•'}</Txt><Txt selectable style={{ flex: 1 }}>{inline(item[2])}</Txt></View>;
+        if (item) return <View key={i} style={{ flexDirection: 'row', gap: space.sm, paddingLeft: space.xs }}><Txt color={colors.amber} style={{ fontFamily: font.bold }}>{/\d/.test(item[1]) ? item[1] : '•'}</Txt><Txt selectable style={{ flex: 1 }}>{inline(item[2])}</Txt></View>;
         return <Txt key={i} selectable>{inline(line)}</Txt>;
       })}
     </View>
@@ -181,13 +182,13 @@ function Rich({ text }: { text: string }) {
 }
 const inline = (t: string) => t.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((p, i) =>
   p.startsWith('**') && p.length > 4 ? <Txt key={i} style={{ fontFamily: font.bold }}>{p.slice(2, -2)}</Txt>
-    : p.startsWith('`') && p.length > 2 ? <Txt key={i} style={{ fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), fontSize: 14 }}>{p.slice(1, -1)}</Txt> : p);
+    : p.startsWith('`') && p.length > 2 ? <Txt key={i} style={{ fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), fontSize: text.label }}>{p.slice(1, -1)}</Txt> : p);
 
 const st = StyleSheet.create({
-  spark: { width: 56, height: 56, borderRadius: 18, backgroundColor: colors.sky, alignItems: 'center', justifyContent: 'center' },
-  idea: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: space.lg, marginBottom: 10 },
-  mine: { alignSelf: 'flex-end', maxWidth: '85%', backgroundColor: colors.primary, borderRadius: 20, borderBottomRightRadius: 6, paddingHorizontal: space.lg, paddingVertical: 11 },
-  bot: { alignSelf: 'flex-start', maxWidth: '96%', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, borderRadius: 20, borderBottomLeftRadius: 6, padding: space.lg },
-  bar: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: space.lg, paddingVertical: space.sm, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border },
-  input: { flex: 1, maxHeight: 120, minHeight: 44, borderRadius: 22, backgroundColor: colors.bg, paddingHorizontal: space.lg, paddingVertical: 10, fontFamily: font.regular, fontSize: 16, color: colors.ink },
+  spark: { width: size.tile, height: size.tile, borderRadius: radius.lg, backgroundColor: tones.purple.bg, alignItems: 'center', justifyContent: 'center' },
+  idea: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: space.lg, marginBottom: space.md },
+  mine: { alignSelf: 'flex-end', maxWidth: '85%', backgroundColor: colors.primary, borderRadius: radius.xl, borderBottomRightRadius: radius.sm, paddingHorizontal: space.lg, paddingVertical: space.md },
+  bot: { alignSelf: 'flex-start', maxWidth: '96%', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, borderRadius: radius.xl, borderBottomLeftRadius: radius.sm, padding: space.lg },
+  bar: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.sm, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border },
+  input: { flex: 1, maxHeight: 120, minHeight: size.control, borderRadius: radius.xxl, backgroundColor: colors.fill, paddingHorizontal: space.lg, paddingVertical: space.md, fontFamily: font.regular, fontSize: text.body, color: colors.ink },
 });
